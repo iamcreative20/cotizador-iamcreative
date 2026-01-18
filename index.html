@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador I'm Creative</title>
+    <style>
+        /* Estilos visuales (CSS) */
+        body { font-family: 'Arial', sans-serif; background-color: #ffe6f2; color: #333; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); border: 2px solid #ff99cc; }
+        h1 { text-align: center; color: #d63384; }
+        .producto { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #ffccdd; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #d63384; }
+        select, input { width: 100%; padding: 8px; margin-bottom: 10px; border: 1px solid #ff99cc; border-radius: 5px; }
+        
+        /* CAJA DE RESULTADOS */
+        .resultado { background-color: #fff0f5; padding: 15px; border-radius: 10px; text-align: center; margin-top: 20px; border: 2px dashed #d63384; }
+        .total-grande { font-size: 1.2em; color: #333; margin-bottom: 5px; }
+        .anticipo-grande { font-size: 1.5em; color: #d63384; font-weight: bold; }
+        
+        .btn-whatsapp { display: block; width: 100%; background-color: #25D366; color: white; text-align: center; padding: 15px; text-decoration: none; border-radius: 10px; font-weight: bold; margin-top: 10px; font-size: 1.1em; }
+        small { color: #888; display: block; margin-top: -8px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎀 Cotizador I'm Creative 🎀</h1>
+    
+    <div class="producto">
+        <label>Uno Personalizado ($280 c/u)</label>
+        <input type="number" id="cant_uno" min="0" placeholder="Cantidad (0 si no deseas)" onchange="calcularTotal()">
+    </div>
+
+    <div class="producto">
+        <label>Hot Wheels Personalizado ($120 c/u)</label>
+        <input type="number" id="cant_hw" min="0" placeholder="Cantidad" onchange="calcularTotal()">
+    </div>
+
+    <div class="producto">
+        <label>Chips Bags ($25 c/u)</label>
+        <input type="number" id="cant_chips" min="0" placeholder="Cantidad" onchange="calcularTotal()">
+        <small>El relleno (Ruffles, Cheetos, etc.) lo acordamos por mensaje.</small>
+    </div>
+
+    <div class="producto">
+        <label>Tang "Agua de Calzón"</label>
+        
+        <select id="tipo_tang" onchange="calcularTotal()">
+            <option value="17">Tang Original ($17)</option>
+            <option value="15">Relleno Pecositas ($15)</option>
+        </select>
+
+        <input type="number" id="cant_tang" min="0" placeholder="Cantidad" onchange="calcularTotal()">
+        <small>El sabor lo acordamos por mensaje.</small>
+    </div>
+
+    <div class="producto">
+        <label>📍 Método de Entrega</label>
+        <select id="entrega" onchange="calcularTotal()">
+            <option value="0">Héroes Tecámac 6ta sección / Guadalupana (puntos con entrega Gratis)</option>
+            <option value="10">Mexibús L1, L2, L4 / Metro CDMX (+$10)</option>
+            <option value="175">Estafeta Terrestre ($175)</option>
+            <option value="375">Estafeta (Zona Extendida) ($375)</option>
+        </select>
+    </div>
+
+    <div class="resultado">
+        <div class="total-grande">Total Estimado: $<span id="total">0</span></div>
+        <div class="anticipo-grande">Anticipo (50%): $<span id="anticipo">0</span></div>
+        <small style="margin-top: 5px;">*Se requiere el anticipo para comenzar el diseño.</small>
+    </div>
+
+    <a href="#" id="boton-wa" class="btn-whatsapp" target="_blank">Enviar Pedido por WhatsApp 📱</a>
+</div>
+
+<script>
+    function calcularTotal() {
+        // 1. OBTENER CANTIDADES
+        let cUno = document.getElementById('cant_uno').value || 0;
+        let cHw = document.getElementById('cant_hw').value || 0;
+        let cChips = document.getElementById('cant_chips').value || 0;
+        let cTang = document.getElementById('cant_tang').value || 0;
+        
+        // 2. OBTENER PRECIOS
+        let precioTang = document.getElementById('tipo_tang').value;
+        let precioEnvio = document.getElementById('entrega').value;
+
+        // 3. CALCULAR
+        let subtotalProductos = (cUno * 280) + 
+                                (cHw * 120) + 
+                                (cChips * 25) + 
+                                (cTang * precioTang);
+                                
+        let total = subtotalProductos + parseInt(precioEnvio);
+        let anticipo = total / 2; 
+
+        // 4. MOSTRAR EN PANTALLA
+        document.getElementById('total').innerText = total;
+        document.getElementById('anticipo').innerText = anticipo;
+
+        // 5. PREPARAR MENSAJE WHATSAPP
+        // Detectamos si eligió Pecositas o Original para avisarte en el mensaje
+        let tipoTangTexto = precioTang == 15 ? "(Pecositas)" : "(Original)";
+        let detalleTang = cTang > 0 ? ` ${tipoTangTexto}` : "";
+
+        let mensaje = `Hola, me gustaría hacer un pedido:%0A` +
+                      `-----------------------%0A` +
+                      `Uno: ${cUno}%0A` +
+                      `Hot Wheels: ${cHw}%0A` +
+                      `Chips: ${cChips}%0A` +
+                      `Tangs: ${cTang}${detalleTang}%0A` +
+                      `Envío: $${precioEnvio}%0A` +
+                      `-----------------------%0A` +
+                      `TOTAL: $${total}%0A` +
+                      `ANTICIPO (50%): $${anticipo}`;
+        
+        let numero = "525520909315"; 
+        document.getElementById('boton-wa').href = `https://wa.me/${numero}?text=${mensaje}`;
+    }
+</script>
+
+</body>
+</html>
